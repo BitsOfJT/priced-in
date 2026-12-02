@@ -12,8 +12,9 @@ import { useAppStore } from './store'
 import { btc, Button, chartTheme, Metric, money, Notice, percent } from './ui'
 
 const categoryLabels: Record<BudgetCategory, string> = { housing: 'Housing', groceries: 'Groceries', transportation: 'Transportation', utilities: 'Utilities', other: 'Other expenses' }
-const currentMonth = new Date().toISOString().slice(0, 7)
-const fiveYearsAgo = `${new Date(new Date().setFullYear(new Date().getFullYear() - 5)).toISOString().slice(0, 7)}`
+const nowDate = new Date()
+const currentMonth = nowDate.toISOString().slice(0, 7)
+const fiveYearsAgo = new Date(Date.UTC(nowDate.getUTCFullYear(), nowDate.getUTCMonth() - 59, 1)).toISOString().slice(0, 7)
 const makeId = () => crypto.randomUUID()
 
 function shiftMonth(month: string, delta: number) {

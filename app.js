@@ -152,12 +152,22 @@ import { selectPrices, compareObserved, observedChange } from './src/lib/observe
       const v3 = JSON.parse(localStorage.getItem(V3_STORAGE_KEY) || "null");
       const v3Items = Array.isArray(v3?.savedItems) ? v3.savedItems : Array.isArray(v3?.state?.savedItems) ? v3.state.savedItems : [];
       if (!saved?.items && v3Items.length) {
-        state.items = v3Items.map((item) => ({
-          ...item,
-          unitUsd: finiteNumber(item.unitUsd ?? item.amount), quantity: finiteNumber(item.quantity, 1), recurrence: item.recurrence || "once",
-          kind: item.kind || (item.ticker ? "asset" : item.recurrence && item.recurrence !== "once" ? "expense" : "purchase"),
-          btcUsdAtCapture: finiteNumber(item.btcUsdAtCapture, 0), createdAt: finiteNumber(Date.parse(item.createdAt), Date.now()), updatedAt: finiteNumber(Date.parse(item.updatedAt || item.createdAt), Date.now()), notes: typeof item.notes === "string" ? item.notes : "",
-        }));
+        state.items = v3Items
+          .filter((item) => item && typeof item === "object")
+          .map((item) => ({
+            ...item,
+            unitUsd: finiteNumber(item.unitUsd ?? item.amount),
+            quantity: finiteNumber(item.quantity, 1),
+            recurrence: item.recurrence || "once",
+            kind: ["expense", "purchase", "asset"].includes(item.kind)
+              ? item.kind
+              : (item.ticker ? "asset" : item.recurrence && item.recurrence !== "once" ? "expense" : "purchase"),
+            btcUsdAtCapture: finiteNumber(item.btcUsdAtCapture, 0),
+            createdAt: finiteNumber(Date.parse(item.createdAt), Date.now()),
+            updatedAt: finiteNumber(Date.parse(item.updatedAt || item.createdAt), Date.now()),
+            notes: typeof item.notes === "string" ? item.notes : "",
+          }))
+          .filter(validItem);
       }
       if (["sats", "btc"].includes(saved.denomination)) state.denomination = saved.denomination;
       if (isLookback(saved.lookback)) state.lookback = saved.lookback;
